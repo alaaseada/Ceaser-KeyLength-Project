@@ -94,28 +94,35 @@ const correlation = (x: number[], y: number[]) => {
 }
 
 export const POST = async (req: Request) => {
-  const { text } = await req.json()
-  const encoded_text = text.toLowerCase()
-  const freq = calculateFrequency(encoded_text)
+  const { text, action, keylength } = await req.json()
+  const normalized_text = text.toLowerCase()
 
-  const english_freq = letters.map((l) => englishLetterFreqRef[l] / 100)
+  switch (action) {
+    case 'encode':
+      const encoded_text = ceaserCrypt(normalized_text, keylength, 'encode')
+      return NextResponse.json({ encoded_text })
+    case 'decode':
+      const freq = calculateFrequency(normalized_text)
+      const english_freq = letters.map((l) => englishLetterFreqRef[l] / 100)
 
-  let key_length = 0
-  let highest_corr = -Infinity
+      let key_length = 0
+      let highest_corr = -Infinity
 
-  for (let i = 0; i < 26; i++) {
-    const shifted_code = letters.map((letter) => {
-      return freq[letters[(letters.indexOf(letter) + i) % 26]]
-    })
-    const corr_coeff = correlation(english_freq, shifted_code)
-    if (corr_coeff > highest_corr) {
-      highest_corr = corr_coeff
-      key_length = i
-    }
+      for (let i = 0; i < 26; i++) {
+        const shifted_code = letters.map((letter) => {
+          return freq[letters[(letters.indexOf(letter) + i) % 26]]
+        })
+        const corr_coeff = correlation(english_freq, shifted_code)
+        if (corr_coeff > highest_corr) {
+          highest_corr = corr_coeff
+          key_length = i
+        }
+      }
+      const decoded_text = ceaserCrypt(normalized_text, key_length, 'decode')
+      return NextResponse.json({
+        key_length,
+        highest_corr,
+        decoded_text,
+      })
   }
-  return NextResponse.json({
-    key_length,
-    highest_corr,
-    decoded_text: ceaserCrypt(encoded_text, key_length, 'decode'),
-  })
 }

@@ -1,64 +1,47 @@
 'use client'
 import { useState } from 'react'
-import { FileUploader } from './component/FileUploader'
+import { Decoder, Encoder } from './components'
+import { Button } from '@/components/ui/button'
 
+// The main component of the application that renders the UI and manages the state for showing either the encoder or decoder component
 export default function Home() {
-  const [result, setResult] = useState<{
-    key_length: number
-    highest_corr: number
-    decoded_text: string
-  } | null>(null)
-  const handleFileSelect = async (file: File) => {
-    if (!file || file.type !== 'text/plain') {
-      setResult(null)
-      alert('Please select a valid text file.')
-      return
-    }
-    try {
-      const content = await file.text()
-      if (content) {
-        await analyzeText(content)
-      }
-    } catch (error) {
-      console.error('Error reading file:', error)
-    }
+  // A state to control which component to show
+  // null means no selection, true means encode, false means decode
+  const [showEncoder, setShowEncoder] = useState<boolean | null>(null)
+
+  // A function to handle button clicks and set the state "showEncoder" accordingly
+  const handleButtonClick = (action: 'encode' | 'decode') => {
+    setShowEncoder(action === 'encode')
   }
 
-  const analyzeText = async (text: string) => {
-    const response = await fetch('/api/analyze', {
-      method: 'POST',
-      headers: {
-        'content-Type': 'application/json',
-      },
-      body: JSON.stringify({ text }),
-    })
-    const data = await response.json()
-    setResult(data)
-  }
-
+  // The main return statement that renders the UI
   return (
     <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <h1>Ceaser Key Length Project</h1>
-        <FileUploader onFileSelect={handleFileSelect} />
-        <div className="text-gray-600 mb-2">
-          {result && (
-            <div>
-              <p>
-                <strong>Key Length: </strong>
-                {result.key_length}
-              </p>
-              <p>
-                <strong>Highest Correlation: </strong>
-                {result.highest_corr}
-              </p>
-              <p>
-                <strong>Decoded Text: </strong>
-              </p>
-              <p>{result.decoded_text}</p>
-            </div>
-          )}
+      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-center py-4 px-16 bg-white dark:bg-black md:items-center">
+        <h1 className="text-center text-5xl">Ceaser Key Length Project</h1>
+        <div className="flex py-14">
+          {/* Button to switch to the encoder component */}
+          <Button
+            variant={showEncoder ? 'default' : 'secondary'}
+            size={'lg'}
+            className="mb-4 mx-3 text-sm"
+            onClick={() => handleButtonClick('encode')}
+          >
+            Encode
+          </Button>
+          {/* Button to switch to the decoder component */}
+          <Button
+            variant={showEncoder === false ? 'default' : 'secondary'}
+            size={'lg'}
+            className="mb-4 mx-3 text-sm"
+            onClick={() => handleButtonClick('decode')}
+          >
+            Decode
+          </Button>
         </div>
+        {/* Rendering the selected component Conditionally */}
+        {showEncoder && <Encoder />}
+        {showEncoder === false && <Decoder />}
       </main>
     </div>
   )
