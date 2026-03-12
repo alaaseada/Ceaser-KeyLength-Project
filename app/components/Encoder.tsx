@@ -83,7 +83,7 @@ const Encoder = () => {
       },
       body: JSON.stringify({
         text: data.encoded_text,
-        filename: `encoded_text_kl_${keyLength}`,
+        filename: `encoded_msg_kl_${keyLength}`,
       }),
     })
     if (saveResponse.ok) {

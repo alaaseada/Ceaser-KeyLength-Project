@@ -41,6 +41,12 @@ const englishLetterFreqRef: Record<string, number> = {
  * @param operation - The operation to perform: 'encode' to encrypt or 'decode' to decrypt
  * @returns The resulting encrypted or decrypted text in lowercase
  *
+ * // Caesar cipher encryption formula
+ * // C = (P + k) mod 26
+ * // where C is the cipher letter, P is the plaintext letter, and k is the key
+ * // Caesar cipher decryption formula
+ * // P = (C - k + 26) mod 26
+ * // where P is the plaintext letter, C is the cipher letter, and k is the key
  * @example
  * // Encode text with key 3
  * ceaserCrypt('hello', 3, 'encode') // returns 'khoor'
@@ -101,6 +107,10 @@ const calculateFrequency = (text: string) => {
  *          1 indicates perfect positive correlation,
  *          -1 indicates perfect negative correlation,
  *          0 indicates no correlation
+ *
+ * Formula:
+ * r = Σ[(xi - meanX)(yi - meanY)] /
+ *     sqrt( Σ(xi - meanX)^2 * Σ(yi - meanY)^2 )
  *
  * @example
  * const result = correlation([1, 2, 3], [2, 4, 6]); // returns 1

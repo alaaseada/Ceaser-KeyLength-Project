@@ -106,7 +106,7 @@ const Decoder = () => {
       },
       body: JSON.stringify({
         text: data.decoded_text,
-        filename: `decoded_text`,
+        filename: `decoded_msg`,
       }),
     })
     if (saveResponse.ok) {

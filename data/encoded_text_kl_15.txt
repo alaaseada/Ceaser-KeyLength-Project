@@ -1,2 +1,0 @@
-[axrtcht]
-vch3kb = 73635us3q0p13ps0;
