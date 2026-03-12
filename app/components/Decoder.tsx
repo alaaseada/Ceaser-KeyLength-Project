@@ -4,19 +4,51 @@ import { useState } from 'react'
 import { FileUploader, ResultCard } from '../components'
 import { toast } from 'sonner'
 
-// This component is responsible for handling the decoding process of the Ceaser Cipher.
-// It allows users to upload a text file, sends the content to the backend for analysis, and displays the results,
-// including the decoded text, key length, and highest correlation. It also handles saving the decoded text to a file and provides feedback
-// to the user through toast notifications.
+/**
+ * Decoder component for decrypting Caesar cipher encrypted text.
+ *
+ * @component
+ * @description
+ * This component provides a file upload interface to decode Caesar cipher encrypted text files.
+ * It manages the decoding process by sending files to the backend API, receiving decoded results,
+ * and automatically saving the decoded text to a file.
+ *
+ * @returns {JSX.Element} A React component containing:
+ * - FileUploader component for selecting text files
+ * - ResultCard component displaying the decoded message, key length, and correlation score (when available)
+ *
+ * @example
+ * // Usage in a parent component
+ * <Decoder />
+ *
+ * @remarks
+ * - The component uses React hooks (useState) for state management
+ * - File uploads are validated to ensure text/plain file type
+ * - Decoded results are automatically saved via the '/api/savetofile' endpoint
+ * - User feedback is provided through toast notifications for success and error states
+ * - State is reset when an invalid file is selected
+ */
 const Decoder = () => {
-  // State to hold the result of the decoding process, including key length, highest correlation, and decoded text.
   const [result, setResult] = useState<{
     key_length: number
     highest_corr: number
     decoded_text: string
   } | null>(null)
 
-  // A function to handle file selection, read the content of the file, and trigger the decoding process.
+  /**
+   * Handles file selection and decoding of text files.
+   *
+   * @param {File} file - The file object to be processed. Must be a valid text file.
+   * @returns {Promise<void>} A promise that resolves when the file is processed.
+   *
+   * @remarks
+   * This function validates that the selected file is a plain text file (text/plain type).
+   * If validation passes, it reads the file content and initiates the decoding process.
+   *
+   * @throws Displays error toasts if:
+   * - The file is invalid or not a text/plain type
+   * - An error occurs while reading the file
+   */
   const handleFileSelect = async (file: File) => {
     if (!file || file.type !== 'text/plain') {
       setResult(null)
@@ -34,8 +66,26 @@ const Decoder = () => {
   }
 
   // A function to send the text to the backend API for decoding, receive the results, and save the decoded text to a file.
+  /**
+   * Decodes encrypted text using the backend API and saves the decoded result to a file.
+   *
+   * @param text - The encrypted text to be decoded
+   * @returns Promise<void>
+   *
+   * @description
+   * This function performs the following steps:
+   * 1. Sends a POST request to '/api/analyze' endpoint with the text and 'decode' action
+   * 2. Parses the JSON response containing decoded text, key length, and correlation data
+   * 3. Updates component state with the decoded results
+   * 4. Sends a POST request to '/api/savetofile' endpoint to persist the decoded text
+   * 5. Displays a success toast notification if the file save succeeds, or an error toast if it fails
+   *
+   * @throws Will display an error toast message if the file save request fails
+   *
+   * @example
+   * await decodeText("KHOOR ZRUOG"); // Decodes and saves the result
+   */
   const decodeText = async (text: string) => {
-    // Sending a POST request to the '/api/analyze' endpoint with the text to be decoded and the action 'decode'.
     const response = await fetch('/api/analyze', {
       method: 'POST',
       headers: {
@@ -46,11 +96,9 @@ const Decoder = () => {
         action: 'decode',
       }),
     })
-    // Parsing the JSON response from the backend, which includes the decoded text, key length, and highest correlation.
     const data = await response.json()
-    // Updating the state with the results received from the backend.
     setResult(data)
-    // Sending another POST request to the '/api/savetofile' endpoint to save the decoded text to a file, with a filename that includes "decoded_text".
+
     const saveResponse = await fetch('/api/savetofile', {
       method: 'POST',
       headers: {
@@ -61,7 +109,6 @@ const Decoder = () => {
         filename: `decoded_text`,
       }),
     })
-    // Checking if the file save was successful and showing a success or error toast message accordingly.
     if (saveResponse.ok) {
       const saveData = await saveResponse.json()
       toast.success(saveData.message)
@@ -70,8 +117,6 @@ const Decoder = () => {
     }
   }
 
-  // The main return statement that renders the UI, including the FileUploader component for uploading the file and the ResultCard component
-  // for displaying the results of the decoding process. The ResultCard is only rendered if there are results available in the state.
   return (
     <div>
       <>

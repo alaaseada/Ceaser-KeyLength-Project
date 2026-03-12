@@ -6,7 +6,6 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 
-// This component is used to display the results of the Ceaser Cipher and Kasiski examination.
 type ResultCardProps = {
   textLabel: string
   text: string
@@ -14,6 +13,17 @@ type ResultCardProps = {
   highestCorrelation?: number
 }
 
+/**
+ * Displays a result card with key cryptographic analysis information.
+ *
+ * @component
+ * @param {ResultCardProps} props - The component props
+ * @param {string} props.textLabel - The label for the main text content
+ * @param {string} props.text - The main text content to display
+ * @param {number} [props.keyLength] - Optional key length value to display
+ * @param {number} [props.highestCorrelation] - Optional highest correlation value to display (will be formatted to 2 decimal places)
+ * @returns {JSX.Element} A card component displaying the analysis results
+ */
 const ResultCard = ({
   textLabel,
   text,

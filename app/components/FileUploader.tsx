@@ -6,8 +6,19 @@ interface FileUploaderProps {
   placeholder: string
   accept?: string
 }
-// This component is used to upload files for the Ceaser Cipher and Kasiski examination.
-// It supports both drag-and-drop and click-to-upload functionality.
+
+/**
+ * FileUploader component for handling file selection via click or drag-and-drop.
+ *
+ * @component
+ *
+ * @param {FileUploaderProps} props - The component props
+ * @param {(file: File) => void} [props.onFileSelect] - Callback function triggered when a file is selected
+ * @param {string} props.placeholder - Placeholder text describing the file upload action
+ * @param {string} [props.accept='*'] - Accepted file types (MIME types or file extensions)
+ * @returns {React.ReactElement} The rendered file uploader component
+ */
+
 const FileUploader: React.FC<FileUploaderProps> = ({
   onFileSelect,
   placeholder,
@@ -16,7 +27,13 @@ const FileUploader: React.FC<FileUploaderProps> = ({
   const [fileName, setFileName] = useState<string>('')
   const [isDragging, setIsDragging] = useState(false)
 
-  // A function to handle file selection, update the file name state, and call the onFileSelect callback if provided.
+  /**
+   * Handles file selection and updates the component state.
+   *
+   * @function handleFileChange
+   * @param {File} file - The selected file object
+   * @returns {void}
+   */
   const handleFileChange = (file: File) => {
     setFileName(file.name)
     onFileSelect?.(file)
@@ -47,8 +64,6 @@ const FileUploader: React.FC<FileUploaderProps> = ({
     }
   }
 
-  // The main return statement that renders the FileUploader component, which includes a drag-and-drop area and a hidden file input.
-  // The component also displays the name of the selected file and changes its appearance when a file is being dragged over it.
   return (
     <div
       className={`border-2 border-dashed rounded-lg p-6 text-center transition ${

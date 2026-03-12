@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server'
 
-const letters = 'abcdefghijklmnopqrstuvwxyz'.split('')
+// Define the letters of the alphabet in an array for easy indexing
+const alphabets = 'abcdefghijklmnopqrstuvwxyz'.split('')
 
+// Define the reference frequency of each letter in English
 const englishLetterFreqRef: Record<string, number> = {
   a: 7.487792,
   b: 1.295442,
@@ -31,6 +33,27 @@ const englishLetterFreqRef: Record<string, number> = {
   z: 0.036173,
 }
 
+/**
+ * Encrypts or decrypts text using the Caesar cipher algorithm.
+ *
+ * @param text - The input text to be encrypted or decrypted
+ * @param key - The shift key (0-25) used for the cipher operation
+ * @param operation - The operation to perform: 'encode' to encrypt or 'decode' to decrypt
+ * @returns The resulting encrypted or decrypted text in lowercase
+ *
+ * @example
+ * // Encode text with key 3
+ * ceaserCrypt('hello', 3, 'encode') // returns 'khoor'
+ *
+ * @example
+ * // Decode text with key 3
+ * ceaserCrypt('khoor', 3, 'decode') // returns 'hello'
+ *
+ * @remarks
+ * - Non-alphabetic characters are preserved as-is
+ * - The input text is converted to lowercase before processing
+ * - The modulo operator wraps around the alphabet correctly for both encoding and decoding
+ */
 const ceaserCrypt = (
   text: string,
   key: number,
@@ -40,28 +63,50 @@ const ceaserCrypt = (
     .toLowerCase()
     .split('')
     .map((letter) => {
-      if (!letters.includes(letter)) return letter
-
-      const index = letters.indexOf(letter)
+      if (!alphabets.includes(letter)) return letter
+      const index = alphabets.indexOf(letter)
       const shift =
         operation == 'encode' ? (index + key) % 26 : (index - key + 26) % 26
-      return letters[shift]
+      return alphabets[shift]
     })
     .join('')
   return result
 }
 
+/**
+ * Calculates the frequency of each letter in a given text.
+ * @param {string} text - The input text to analyze for letter frequencies.
+ * @returns {Record<string, number>} An object where keys are letters and values are their normalized frequencies (0-1).
+ * @example
+ * const freq = calculateFrequency("hello world");
+ * // Returns: { a: 0, b: 0, c: 0, ..., e: 0.1, ..., h: 0.1, ... }
+ */
 const calculateFrequency = (text: string) => {
   const freq: Record<string, number> = {}
   const length = text.length
 
-  letters.forEach((letter) => {
+  alphabets.forEach((letter) => {
     const count = text.split(letter).length - 1
     freq[letter] = count / length
   })
   return freq
 }
 
+/**
+ * Calculates the Pearson correlation coefficient between two arrays of numbers.
+ *
+ * @param x - The first array of numeric values
+ * @param y - The second array of numeric values
+ * @returns The correlation coefficient between -1 and 1, where:
+ *          1 indicates perfect positive correlation,
+ *          -1 indicates perfect negative correlation,
+ *          0 indicates no correlation
+ *
+ * @example
+ * const result = correlation([1, 2, 3], [2, 4, 6]); // returns 1
+ *
+ * @throws {Error} If arrays have different lengths or contain invalid values
+ */
 const correlation = (x: number[], y: number[]) => {
   const x_mean =
     x.reduce((sum, xi) => {
@@ -93,6 +138,24 @@ const correlation = (x: number[], y: number[]) => {
   return numerator / denumerator
 }
 
+/**
+ * Handles POST requests for Caesar cipher encoding and decoding operations.
+ *
+ * @param req - The incoming HTTP request object containing JSON body with:
+ *   - text: The input text to encode or decode
+ *   - action: The operation type ('encode' or 'decode')
+ *   - keylength: The Caesar cipher key length (for encoding operations)
+ *
+ * @returns A NextResponse JSON object:
+ *   - For 'encode' action: { encoded_text: string }
+ *   - For 'decode' action: { key_length: number, highest_corr: number, decoded_text: string }
+ *
+ * @description
+ * - **encode**: Normalizes input text to lowercase and applies Caesar cipher encoding
+ * - **decode**: Analyzes letter frequency distribution, compares against English letter frequencies,
+ *   determines the most likely key length through correlation analysis, and returns the decoded text
+ *   with the calculated key length and correlation coefficient
+ */
 export const POST = async (req: Request) => {
   const { text, action, keylength } = await req.json()
   const normalized_text = text.toLowerCase()
@@ -102,17 +165,21 @@ export const POST = async (req: Request) => {
       const encoded_text = ceaserCrypt(normalized_text, keylength, 'encode')
       return NextResponse.json({ encoded_text })
     case 'decode':
-      const freq = calculateFrequency(normalized_text)
-      const english_freq = letters.map((l) => englishLetterFreqRef[l] / 100)
+      const encoded_letters_freq = calculateFrequency(normalized_text)
+      const english_freq = alphabets.map(
+        (letter) => englishLetterFreqRef[letter] / 100,
+      )
 
       let key_length = 0
       let highest_corr = -Infinity
 
       for (let i = 0; i < 26; i++) {
-        const shifted_code = letters.map((letter) => {
-          return freq[letters[(letters.indexOf(letter) + i) % 26]]
+        const shifted_freq = alphabets.map((letter) => {
+          return encoded_letters_freq[
+            alphabets[(alphabets.indexOf(letter) + i) % 26]
+          ]
         })
-        const corr_coeff = correlation(english_freq, shifted_code)
+        const corr_coeff = correlation(english_freq, shifted_freq)
         if (corr_coeff > highest_corr) {
           highest_corr = corr_coeff
           key_length = i

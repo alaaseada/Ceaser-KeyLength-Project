@@ -4,19 +4,35 @@ import { useState } from 'react'
 import { FileUploader, ResultCard } from '../components'
 import { toast } from 'sonner'
 
-// This component is responsible for handling the encoding process of the Ceaser Cipher.
-// It allows users to upload a text file, enter a key length, sends the content to the backend for analysis, and displays the results,
-// including the encoded text and key length. It also handles saving the encoded text to a file and provides feedback
-// to the user through toast notifications.
-export default function Encoder() {
-  // State to hold the key length entered by the user and the result of the encoding process, which includes the encoded text.
+/**
+ * Encoder component for Caesar cipher encoding with variable key lengths.
+ *
+ * Manages the encoding workflow including:
+ * - User input for key length specification
+ * - File selection and validation
+ * - Text encoding via API
+ * - Result display and file export
+ *
+ * @component
+ * @returns {JSX.Element} The encoder interface with input fields and result display
+ */
+const Encoder = () => {
   const [keyLength, setKeyLength] = useState('')
-  // State to hold the result of the encoding process, which includes the encoded text.
   const [result, setResult] = useState<{
     encoded_text: string
   } | null>(null)
 
-  // A function to handle file selection, read the content of the file, and trigger the encoding process.
+  /**
+   * Handles file selection and initiates the encoding process.
+   *
+   * Validates that the selected file is a plain text file, reads its content,
+   * and passes it to the encoding function. Shows error toast if file validation fails.
+   *
+   * @async
+   * @param {File} file - The file selected by the user
+   * @returns {Promise<void>}
+   * @throws Shows error toast if file is invalid or cannot be read
+   */
   const handleFileSelect = async (file: File) => {
     if (!file || file.type !== 'text/plain') {
       setResult(null)
@@ -33,9 +49,19 @@ export default function Encoder() {
     }
   }
 
-  // A function to send the text to the backend API for encoding, receive the results, and save the encoded text to a file.
+  /**
+   * Encodes text using Caesar cipher with the specified key length.
+   *
+   * Makes API request to encode the text, then automatically saves the encoded
+   * result to a file via the savetofile endpoint. Displays success or error toast
+   * based on the file save operation.
+   *
+   * @async
+   * @param {string} text - The plain text to encode
+   * @returns {Promise<void>}
+   * @throws Shows error toast if file save operation fails
+   */
   const encodeText = async (text: string) => {
-    // Sending a POST request to the '/api/analyze' endpoint with the text to be encoded, the action 'encode', and the key length entered by the user.
     const response = await fetch('/api/analyze', {
       method: 'POST',
       headers: {
@@ -47,11 +73,9 @@ export default function Encoder() {
         keylength: parseInt(keyLength),
       }),
     })
-    // Parsing the JSON response from the backend, which includes the encoded text.
     const data = await response.json()
-    // Updating the state with the results received from the backend.
     setResult(data)
-    // Sending another POST request to the '/api/savetofile' endpoint to save the encoded text to a file, with a filename that includes "encoded_text" and the key length.
+
     const saveResponse = await fetch('/api/savetofile', {
       method: 'POST',
       headers: {
@@ -62,7 +86,6 @@ export default function Encoder() {
         filename: `encoded_text_kl_${keyLength}`,
       }),
     })
-    // Checking if the file save was successful and showing a success or error toast message accordingly.
     if (saveResponse.ok) {
       const saveData = await saveResponse.json()
       toast.success(saveData.message)
@@ -71,8 +94,6 @@ export default function Encoder() {
     }
   }
 
-  // The main return statement that renders the UI, including the FileUploader component for uploading the file and the ResultCard component
-  // for displaying the results of the encoding process. The ResultCard is only rendered if there are results available in the state.
   return (
     <div>
       <>
@@ -101,3 +122,5 @@ export default function Encoder() {
     </div>
   )
 }
+
+export default Encoder
