@@ -89,10 +89,11 @@ const ceaserCrypt = (
  */
 const calculateFrequency = (text: string) => {
   const freq: Record<string, number> = {}
-  const length = text.length
+  let cleaned_text = text.replace(/[^a-zA-Z]/g, '')
+  const length = cleaned_text.length
 
   alphabets.forEach((letter) => {
-    const count = text.split(letter).length - 1
+    const count = cleaned_text.split(letter).length - 1
     freq[letter] = count / length
   })
   return freq
@@ -154,7 +155,7 @@ const correlation = (x: number[], y: number[]) => {
  * @param req - The incoming HTTP request object containing JSON body with:
  *   - text: The input text to encode or decode
  *   - action: The operation type ('encode' or 'decode')
- *   - keylength: The Caesar cipher key length (for encoding operations)
+ *   - keyLength: The Caesar cipher key length (for encoding operations)
  *
  * @returns A NextResponse JSON object:
  *   - For 'encode' action: { encoded_text: string }
@@ -167,12 +168,12 @@ const correlation = (x: number[], y: number[]) => {
  *   with the calculated key length and correlation coefficient
  */
 export const POST = async (req: Request) => {
-  const { text, action, keylength } = await req.json()
+  const { text, action, keyLength } = await req.json()
   const normalized_text = text.toLowerCase()
 
   switch (action) {
     case 'encode':
-      const encoded_text = ceaserCrypt(normalized_text, keylength, 'encode')
+      const encoded_text = ceaserCrypt(normalized_text, keyLength, 'encode')
       return NextResponse.json({ encoded_text })
     case 'decode':
       const encoded_letters_freq = calculateFrequency(normalized_text)

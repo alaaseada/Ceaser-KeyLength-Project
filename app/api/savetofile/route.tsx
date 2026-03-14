@@ -1,18 +1,22 @@
-import { writeFile } from 'fs/promises'
 import { NextResponse } from 'next/server'
-import path from 'path'
 
 /**
- * Handles POST requests to save text content to a file.
- * @param req - The incoming HTTP request containing JSON payload
- * @param req.body.filename - The name of the file to save (without extension)
- * @param req.body.text - The text content to write to the file
- * @returns {Promise<NextResponse>} A JSON response indicating successful file write
- * @throws {Error} If file writing fails or JSON parsing fails
+ * Handles POST requests to generate a downloadable text file response.
+ *
+ * Expects a JSON body containing `filename` and `text` properties.
+ * Responds with the provided text as plain text, and sets headers to prompt
+ * the client to download the file with the specified filename.
+ *
+ * @param req - The incoming HTTP request object.
+ * @returns A NextResponse object containing the text as a downloadable file.
  */
 export const POST = async (req: Request) => {
   const { filename, text } = await req.json()
-  const filePath = path.join(process.cwd(), 'data', `${filename}.txt`)
-  await writeFile(filePath, text + '\n', 'utf-8')
-  return NextResponse.json({ message: 'File written successfully' })
+
+  return new NextResponse(text, {
+    headers: {
+      'Content-Type': 'text/plain',
+      'Content-Disposition': `attachment; filename="${filename}.txt"`,
+    },
+  })
 }
